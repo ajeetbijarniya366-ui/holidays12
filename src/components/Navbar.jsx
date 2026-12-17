@@ -149,7 +149,6 @@ export default function Navbar({ theme, setTheme }) {
                     <Link to="/cab-booking" className="btn-primary w-full !px-4">Book a Cab</Link>
                     <a href={`tel:${BRAND.phoneTel}`} className="btn-navy w-full !px-4"><Phone size={16} />Call</a>
                   </div>
-                  <p className="pt-3 text-xs text-slate-500 text-center">{BRAND.email}</p>
                 </div>
               </motion.div>
             )}
