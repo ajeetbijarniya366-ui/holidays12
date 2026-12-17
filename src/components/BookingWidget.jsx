@@ -33,11 +33,25 @@ export default function BookingWidget({ defaultType = 'One Way', compact = false
     return e;
   };
 
-  const handleSubmit = (e) => {
+  const handleSubmit = async (e) => {
     e.preventDefault();
     const eMap = validate();
     setErrors(eMap);
-    if (Object.keys(eMap).length === 0) setSubmitted(true);
+    if (Object.keys(eMap).length !== 0) return;
+
+    const API_URL = import.meta.env.VITE_API_URL || "http://localhost:5000";
+    try {
+      await fetch(`${API_URL}/api/bookings`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ tripType, ...form }),
+      });
+    } catch (err) {
+      // Demo fallback: keep WhatsApp/call confirmation even if backend is not running.
+      console.warn("Booking API not reachable, continuing with demo confirmation.", err);
+    }
+
+    setSubmitted(true);
   };
 
   const message = encodeURIComponent(

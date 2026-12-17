@@ -10,7 +10,7 @@ export default function Contact() {
   const [errors, setErrors] = useState({});
 
   const onChange = (e) => { setForm({ ...form, [e.target.name]: e.target.value }); setErrors({ ...errors, [e.target.name]: "" }); };
-  const submit = (e) => {
+  const submit = async (e) => {
     e.preventDefault();
     const er = {};
     if (!form.name.trim()) er.name = "Name is required";
@@ -18,7 +18,21 @@ export default function Contact() {
     if (!form.message.trim()) er.message = "Please write your message";
     if (form.email && !/^\S+@\S+\.\S+$/.test(form.email)) er.email = "Enter valid email";
     setErrors(er);
-    if (Object.keys(er).length === 0) setSent(true);
+    if (Object.keys(er).length !== 0) return;
+
+    const API_URL = import.meta.env.VITE_API_URL || "http://localhost:5000";
+    try {
+      await fetch(`${API_URL}/api/enquiries`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(form),
+      });
+    } catch (err) {
+      // Demo fallback: keep WhatsApp/call flow even if backend is not running.
+      console.warn("Enquiry API not reachable, continuing with demo confirmation.", err);
+    }
+
+    setSent(true);
   };
 
   const waText = encodeURIComponent(`Hello SRG Holidays,\n\nName: ${form.name}\nPhone: ${form.phone}\nEmail: ${form.email}\nService: ${form.service}\nMessage: ${form.message}`);
@@ -74,7 +88,7 @@ export default function Contact() {
                 <div className="text-center py-10">
                   <div className="mx-auto mb-4 flex h-16 w-16 items-center justify-center rounded-full bg-green-50 text-green-600"><Send size={28} /></div>
                   <h4 className="font-display text-2xl font-bold text-navy-900 mb-2">Enquiry details ready!</h4>
-                  <p className="text-slate-600 mb-6 max-w-md mx-auto">Send your enquiry on WhatsApp for the fastest response, or call us directly. We?ll get back to you shortly.</p>
+                  <p className="text-slate-600 mb-6 max-w-md mx-auto">Send your enquiry on WhatsApp for the fastest response, or call us directly. We'll get back to you shortly.</p>
                   <div className="flex flex-col sm:flex-row gap-3 justify-center">
                     <a href={BRAND.whatsapp.split('?')[0] + "?text=" + waText} target="_blank" rel="noreferrer" className="btn-primary">Send on WhatsApp <ArrowRight size={16} /></a>
                     <button onClick={() => setSent(false)} className="btn-navy">Edit Message</button>
